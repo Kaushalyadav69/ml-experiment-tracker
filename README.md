@@ -57,7 +57,8 @@ On your computer, the website saves everything in a file called `site.db`. Onlin
 
 ## Put it online with Vercel
 
-1. On [vercel.com/new](https://vercel.com/new), import this GitHub repository. Leave every setting as it is and press **Deploy**.
+1. On [vercel.com/new](https://vercel.com/new), import this GitHub repository. Set **Application Preset** to **Other**
+   (Vercel may suggest "Services", which does not work here). Leave the rest as it is and press **Deploy**.
 2. In the new project, open **Storage**, choose **Neon (Postgres)**, and connect it to the project. The free plan is enough.
    This adds the `DATABASE_URL` setting for you.
 3. Open **Deployments** and redeploy once, so the website can see the database. Now sign-up works.
