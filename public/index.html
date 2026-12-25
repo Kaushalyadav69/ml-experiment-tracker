@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Experiment Tracker</title>
+<meta name="description" content="Watch a computer learn, and see how this project writes down every try for you.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2329353c'/%3E%3Cpath d='M6 20h20v6H6z' fill='%23ffdc74'/%3E%3Cpath d='M7 8l6 7 5-3 7 5' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<nav>
+  <a class="name" href="./">ML Experiment Tracker</a>
+  <a href="#graph">Read the graph</a>
+  <a href="api.html">API</a>
+  <a class="button" href="report.html">See a report</a>
+</nav>
+<main>
+<section class="hero">
+  <div class="words">
+    <h1>Watch a computer learn</h1>
+    <p class="big">It learns like someone walking down a hill in the dark: feel the slope, take a step, repeat. The bottom of the hill is where it makes the <b>fewest mistakes</b>.</p>
+    <h2 id="size-title">How big should its steps be?</h2>
+    <div class="sizes" role="group" aria-labelledby="size-title"></div>
+    <p class="say" aria-live="polite"></p>
+  </div>
+  <div class="hill">
+    <canvas role="img" aria-label="A 3D hill. Its height shows how many mistakes the model makes. A ball hops from the start towards the flag at the lowest point."></canvas>
+    <span class="pin start">Start</span><span class="pin goal">Fewest mistakes</span><span class="pin top">Lots of mistakes</span>
+    <p class="turn">Drag to turn the hill</p>
+  </div>
+</section>
+
+<section class="desk">
+  <div class="inside">
+    <h2>Every try goes in the notebook</h2>
+    <p class="big">Try five step sizes and you will soon forget which was best. So this project writes each one down for you.</p>
+    <div class="pair">
+      <div class="paper"><div class="sheet notebook">
+        <table>
+          <thead><tr><th>Step size</th><th>Right answers</th><th>What happened</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="verdict"></p>
+        <svg class="graph" viewBox="0 0 500 300" role="img" aria-label="Mistake score of each try, from the start to the end of practice"></svg>
+        <button class="plain again" type="button" hidden>Start over</button>
+      </div></div>
+      <div class="sheet job">
+        <h3>What is it learning?</h3>
+        <p>To tell blue dots from orange dots by drawing one line between them. Each step on the hill moves this line a little.</p>
+        <svg class="plot" viewBox="0 0 440 340" role="img" aria-label="200 blue and orange dots, and the line the model has drawn">
+          <clipPath id="box"><rect width="440" height="340" rx="6"/></clipPath>
+          <g clip-path="url(#box)"><g class="dots"></g><line class="boundary"/></g>
+        </svg>
+        <p>These 200 dots are the exam. It never practised on them, so the marks are fair. Some dots are mixed together, so nobody could get all 200 right with one line.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lesson" id="graph">
+  <div class="inside">
+    <h2>How to read the graph</h2>
+    <p class="big">Never read one of these before? Go through the four points and watch the graph.</p>
+    <div class="pair">
+      <div class="points"></div>
+      <svg class="graph" viewBox="0 0 500 300" role="img" aria-label="All five tries. Big ends lowest. Tiny ends highest. Giant starts highest."></svg>
+    </div>
+  </div>
+</section>
+
+<section class="gemini">
+  <div class="inside">
+    <div>
+      <h2>Let Gemini explain your results</h2>
+      <p class="big">Gemini is Google's AI. It reads your notebook and explains it in simple words. You use your own free key.</p>
+    </div>
+    <form class="ask">
+      <label for="gemini">Paste your Gemini key</label>
+      <input id="gemini" type="password" required autocomplete="off" spellcheck="false">
+      <p class="small"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key from Google</a>. We use it for this one request and never save it on our server.</p>
+      <button class="main write">Explain my results</button>
+      <p class="small ask-hint"></p>
+    </form>
+    <div class="answer" hidden>
+      <div class="sheet written" aria-live="polite"></div>
+      <p class="small">Written by AI from the numbers in your notebook. It can make mistakes, so check it against the table.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>Why not just write it down yourself?</h2>
+  <p class="big">Because after ten tries, everyone's notes look like this yellow one.</p>
+  <div class="compare">
+    <figure>
+      <div class="scrap"><p>0.1?? got around 89%</p><p>second one better I think</p><p>final final = best!!</p><p>(which data did I use?)</p></div>
+      <figcaption>Your notes</figcaption>
+    </figure>
+    <figure>
+      <div class="sheet record"><dl>
+        <div><dt>Try</dt><dd>Big steps, number 4</dd></div>
+        <div><dt>Right answers</dt><dd><mark>91%, best of 4 tries</mark></dd></div>
+        <div><dt>Settings</dt><dd>Step size 1, 40 rounds of practice</dd></div>
+        <div><dt>To repeat it</dt><dd>Run <code>python3 example.py</code></dd></div>
+      </dl></div>
+      <figcaption>What this project writes</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="block">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3>It watches</h3><p>You add three lines to your code. They tell the project what to write down while the computer practises.</p>
+<pre tabindex="0"><code>with mltrack.run("my-model") as run:
+    for epoch in range(1, 41):
+        run.log(epoch, loss=loss)</code></pre></li>
+    <li><h3>It remembers</h3><p>Every try is saved in one file on your own computer. If a try crashes, it saves the reason too.</p>
+<pre tabindex="0"><code>mltrack.db   (all your tries)</code></pre></li>
+    <li><h3>It explains</h3><p>One command makes a report with the winner, the graphs and how to repeat each try.</p>
+<pre tabindex="0"><code>python3 -m mltrack report</code></pre>
+      <p><a href="report.html">See a finished report</a></p></li>
+  </ol>
+</section>
+
+<section class="row">
+  <h2>What each tool does</h2>
+  <div><dl class="stack">
+    <div><dt>Python</dt><dd>The worker. It watches, ranks and writes the reports.</dd></div>
+    <div><dt>SQLite</dt><dd>The cupboard. It keeps every try in one file.</dd></div>
+    <div><dt>Gemini</dt><dd>The friend who explains. It turns the numbers into simple sentences.</dd></div>
+    <div><dt>API</dt><dd>The front door. Other apps knock here and ask for a report.</dd></div>
+    <div><dt>API key</dt><dd>The entry pass. It says who you are, what you may do and when it runs out.</dd></div>
+    <div><dt>HTML, CSS, JavaScript</dt><dd>What you are looking at: the page, its style and everything that moves.</dd></div>
+    <div><dt>Vercel</dt><dd>The computer on the internet that shows this site to everyone.</dd></div>
+  </dl></div>
+</section>
+
+<section class="row">
+  <h2>The textbook words</h2>
+  <div>
+    <details><summary>Learning rate = step size</summary><p>How much the computer changes after each mistake. When code says <code>lr = 0.01</code>, it means tiny steps. In this demo Tiny is 0.01, Small 0.05, Medium 0.2, Big 1 and Giant 20.</p></details>
+    <details><summary>Loss = mistake score</summary><p>How wrong the computer is, as one number. It also counts being unsure, so it can improve even when the number of right answers stays the same.</p></details>
+    <details><summary>Accuracy = right answers</summary><p>Like marks in a test. 182 right out of 200 is 91%.</p></details>
+    <details><summary>Epoch = one round of practice</summary><p>Going through all the practice questions once. Each try here gets 40 rounds.</p></details>
+    <details><summary>Run = one try</summary><p>Teaching the computer once, from the start, with one choice of settings.</p></details>
+    <details><summary>Is the hill real?</summary><p>Yes. Its height is worked out from the mistakes this model makes for each pair of numbers. The very high parts are squeezed so that it fits on the screen.</p></details>
+  </div>
+</section>
+</main>
+<footer><a href="api.html">API</a><a href="report.html">Sample report</a></footer>
+<script src="demo-data.js"></script>
+<script src="model.js"></script>
+<script src="hill.js"></script>
+<script src="client.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

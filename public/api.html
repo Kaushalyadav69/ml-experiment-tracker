@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API - ML Experiment Tracker</title>
+<meta name="description" content="Create an API key and use the ML Experiment Tracker from your own app.">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<nav>
+  <a class="name" href="./">ML Experiment Tracker</a>
+  <a href="./">Home</a>
+  <a class="button" href="report.html">See a report</a>
+</nav>
+<main>
+<section class="intro">
+  <h1>Use it from your own app</h1>
+  <p>Send your training runs to the API. It <mark>ranks them and has Gemini write the documentation</mark>, then sends both back as JSON.</p>
+</section>
+
+<section class="demo">
+  <div class="sheet">
+    <h2>1. Create an API key</h2>
+    <form id="key-form">
+      <label for="app">Name of your app</label>
+      <input id="app" required maxlength="60" autocomplete="off" placeholder="my-training-app">
+      <fieldset>
+        <legend>What may this key do?</legend>
+        <label><input type="checkbox" name="scope" value="rank" checked> Rank runs</label>
+        <label><input type="checkbox" name="scope" value="document" checked> Write documentation with Gemini</label>
+      </fieldset>
+      <button class="main">Create key</button>
+    </form>
+    <p class="message" id="key-message" role="status"></p>
+    <div id="key-box" hidden>
+      <label for="key">Your key</label>
+      <textarea id="key" readonly rows="4"></textarea>
+      <button type="button" class="plain" id="copy">Copy key</button>
+      <p>Save it now. It lasts up to 30 days and stops working early if the site is updated. We do not store it, so it cannot be shown again.</p>
+    </div>
+  </div>
+  <div class="sheet">
+    <h2>2. Try a request</h2>
+    <label for="request">Runs to send (JSON)</label>
+    <textarea id="request" rows="9" spellcheck="false"></textarea>
+    <label for="gemini">Your Gemini key (only for "Write documentation")</label>
+    <input id="gemini" type="password" autocomplete="off" spellcheck="false">
+    <p class="small"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key from Google</a>. It is used for your request and never saved on our server.</p>
+    <div class="buttons">
+      <button type="button" class="main" data-route="rank">Rank these runs</button>
+      <button type="button" class="main" data-route="document">Write documentation</button>
+    </div>
+    <p class="message" id="try-message" role="status"></p>
+  </div>
+</section>
+<section class="answer" id="answer" hidden>
+  <h2>Answer</h2>
+  <div class="sheet written" id="written" hidden></div>
+  <pre tabindex="0"><code id="json"></code></pre>
+</section>
+
+<section class="row">
+  <h2>Endpoints</h2>
+  <div>
+    <dl class="ends">
+      <div><dt>GET /api/v1/health</dt><dd>Says whether the service is set up. No key needed.</dd></div>
+      <div><dt>POST /api/v1/keys</dt><dd>Creates a key from a <code>name</code> and a list of <code>scopes</code>. No key needed.</dd></div>
+      <div><dt>POST /api/v1/rank</dt><dd>Ranks your runs. Needs the <code>rank</code> scope.</dd></div>
+      <div><dt>POST /api/v1/document</dt><dd>Ranks your runs, and Gemini explains them. Needs the <code>document</code> scope.</dd></div>
+    </dl>
+    <p>Send the key in a header with every request: <code>Authorization: Bearer mlt_...</code></p>
+    <p>For <code>/document</code>, also send your own Gemini key: <code>X-Gemini-Key: ...</code></p>
+  </div>
+</section>
+
+<section class="row">
+  <h2>What to send</h2>
+  <div>
+    <dl class="ends">
+      <div><dt>experiment</dt><dd>Name of the experiment. Required.</dd></div>
+      <div><dt>runs</dt><dd>A list of 1 to 50 runs. Required.</dd></div>
+      <div><dt>runs[].name</dt><dd>Name of the run. Optional.</dd></div>
+      <div><dt>runs[].params</dt><dd>The settings, such as <code>{"lr": 0.1}</code>. Optional.</dd></div>
+      <div><dt>runs[].metrics</dt><dd>The scores. Each one is a number, or a list with one number per step.</dd></div>
+      <div><dt>runs[].status</dt><dd>finished, failed or running. Only finished runs are ranked. Optional.</dd></div>
+      <div><dt>runs[].notes</dt><dd>Anything worth remembering. Optional.</dd></div>
+      <div><dt>metric, goal</dt><dd>What to rank by, and whether min or max is better. Chosen for you if left out.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="row">
+  <h2>From another program</h2>
+  <div>
+    <p><b>Terminal</b></p>
+<pre tabindex="0"><code id="curl"></code></pre>
+    <p><b>Python</b></p>
+<pre tabindex="0"><code id="python"></code></pre>
+    <p><b>The project's own tool</b> can send runs it recorded on your computer:</p>
+<pre tabindex="0"><code id="tool"></code></pre>
+  </div>
+</section>
+
+<section class="row">
+  <h2>When something goes wrong</h2>
+  <div>
+    <p>Every error has the same shape: <code>{"error": {"code": "...", "message": "..."}}</code></p>
+    <dl class="ends">
+      <div><dt>400 invalid_json</dt><dd>The body is not valid JSON.</dd></div>
+      <div><dt>400 gemini_key_needed, gemini_key_rejected</dt><dd>Your Gemini key is missing or was not accepted.</dd></div>
+      <div><dt>401 invalid_key</dt><dd>The key is missing, changed, expired or revoked.</dd></div>
+      <div><dt>403 missing_scope</dt><dd>The key is real but not allowed to do this.</dd></div>
+      <div><dt>404, 405</dt><dd>Wrong address, or GET used instead of POST.</dd></div>
+      <div><dt>413 too_large</dt><dd>The request is over 200,000 bytes.</dd></div>
+      <div><dt>422 invalid_input</dt><dd>A field is missing or wrong. The message names it.</dd></div>
+      <div><dt>429 rate_limited</dt><dd>Too many requests. About 60 a minute for rank, 6 for document and 5 for keys.</dd></div>
+      <div><dt>429 gemini_limit</dt><dd>Your free Gemini limit is used up for now.</dd></div>
+      <div><dt>503 ai_unavailable</dt><dd>Gemini is busy. Try again soon.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="row">
+  <h2>How the keys stay safe</h2>
+  <div>
+    <p>A key holds its own details: an ID, the app's name, what it may do and when it expires. The server signs those details with a secret only it knows (HMAC-SHA256). Change one letter and the signature no longer matches.</p>
+    <p>Your Gemini key travels with your request, is used once and is not saved. Your runs are not saved either, but documentation requests are passed to Google, so do not send private data.</p>
+  </div>
+</section>
+</main>
+<footer><a href="./">Home</a><a href="report.html">Sample report</a></footer>
+<script src="client.js"></script>
+<script src="api.js"></script>
+</body>
+</html>
