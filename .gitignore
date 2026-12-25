@@ -11,3 +11,4 @@ reports/
 site.db*
 node_modules/
 web/dist/
+build/
