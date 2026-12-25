@@ -8,6 +8,8 @@ version = "0.1.0"
 description = "Track ML experiments locally and generate their documentation"
 readme = "README.md"
 requires-python = ">=3.11"
+# Vercel installs from this list. Keep it the same as requirements.txt.
+dependencies = ["psycopg[binary]==3.3.11"]
 
 [project.scripts]
 mltrack = "mltrack.cli:main"

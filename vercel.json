@@ -5,7 +5,7 @@
   "buildCommand": "npm run build --prefix web",
   "outputDirectory": "web/dist",
   "functions": {
-    "api/index.py": { "maxDuration": 60, "excludeFiles": "{web,tests,reports,models}/**" }
+    "api/index.py": { "maxDuration": 60, "excludeFiles": "{web,tests,reports,models,build,.github}/**" }
   },
   "rewrites": [
     { "source": "/api/v1/(.*)", "destination": "/api/index?route=$1" },

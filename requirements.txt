@@ -1,2 +1,3 @@
-# Only the website needs this, to talk to PostgreSQL. The tracker itself needs nothing.
+# For hosts that use pip. Vercel reads pyproject.toml instead, so keep both the same.
+# Only the website needs this, to talk to PostgreSQL.
 psycopg[binary]==3.3.11

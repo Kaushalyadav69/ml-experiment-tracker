@@ -3,7 +3,7 @@
 Log training runs with a few lines of Python, then generate a document that explains them:
 which run was best, which settings differed, the training curves, and how to reproduce each run.
 
-The Python part needs Python 3.11 or newer and nothing else. Your runs stay on your computer unless you send them to the website.
+Tracking your own code needs Python 3.11 or newer and nothing else. Your runs stay on your computer unless you send them to the website.
 
 ## Try it
 
@@ -26,6 +26,7 @@ with mltrack.run("churn-model", name="baseline", params={"lr": 0.01, "epochs": 2
 ```
 
 To import it from another folder, run `pip install -e .` here inside your virtual environment.
+This also installs the PostgreSQL driver, which only the website uses.
 
 ## Commands
 
@@ -62,6 +63,25 @@ On your computer, the website saves everything in a file called `site.db`. Onlin
 3. Open **Deployments** and redeploy once, so the website can see the database. Now sign-up works.
 
 There is no Gemini key to add. Each visitor pastes their own, and the server never saves it.
+
+To check it, open `/api/v1/health` on your new site. It should say `"database": "postgresql"`.
+
+| If you see | Do this |
+| --- | --- |
+| "The database is not connected yet" | Do step 2, then step 3 |
+| "Something broke on our side" | Open the project's **Logs** on Vercel and read the newest error |
+| An old version of the site | Open **Deployments** and check that the newest one is marked Ready |
+
+## Put it online somewhere else
+
+The `Dockerfile` runs the whole website on any host that accepts one:
+
+```bash
+docker build -t ml-tracker .
+docker run -p 8000:8000 -v ml-tracker:/data ml-tracker    # open http://localhost:8000
+```
+
+It saves to a file in `/data`. To use PostgreSQL instead, set `DATABASE_URL`.
 
 ## The API
 
@@ -101,3 +121,5 @@ For a simple explanation of the project and its tech stack, see `CLASS-GUIDE.md`
 ```bash
 python3 -m unittest discover tests
 ```
+
+GitHub also runs them after every change, on SQLite and PostgreSQL. See the **Actions** tab.

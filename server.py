@@ -37,5 +37,6 @@ if (HERE / ".env").exists():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
-    print(f"Open http://localhost:{port}")
-    ThreadingHTTPServer(("127.0.0.1", port), partial(Local, directory=str(PAGES))).serve_forever()
+    host = os.environ.get("HOST", "127.0.0.1")  # only this computer, unless HOST says otherwise
+    print(f"Open http://localhost:{port}", flush=True)
+    ThreadingHTTPServer((host, port), partial(Local, directory=str(PAGES))).serve_forever()
