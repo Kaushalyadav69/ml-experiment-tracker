@@ -1,1 +1,2 @@
-# No packages needed: the project uses only the Python standard library.
+# Only the website needs this, to talk to PostgreSQL. The tracker itself needs nothing.
+psycopg[binary]==3.3.11

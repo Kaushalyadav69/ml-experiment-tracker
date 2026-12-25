@@ -1,6 +1,8 @@
-"""Runs the website and the API on your computer: python3 server.py"""
+"""Runs the website and its API on your computer: python3 server.py
+
+Build the pages first: cd web && npm install && npm run build
+"""
 import os
-import secrets
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -8,14 +10,23 @@ from pathlib import Path
 from api.index import handler as Api
 
 HERE = Path(__file__).parent
+PAGES = HERE / "web" / "dist"
 
 
 class Local(Api, SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/api/"):
-            Api._answer(self)
-        else:
-            SimpleHTTPRequestHandler.do_GET(self)
+            return Api._answer(self)
+        # Addresses such as /login are drawn by JavaScript, so they all get the same page.
+        path = Path(self.translate_path(self.path))
+        if not path.is_file():
+            self.path = "/index.html"
+        SimpleHTTPRequestHandler.do_GET(self)
+
+    def end_headers(self):
+        if not self.path.startswith("/api/"):
+            self.send_header("Cache-Control", "no-cache")  # always check for a newer file
+        super().end_headers()
 
 
 if (HERE / ".env").exists():
@@ -25,7 +36,6 @@ if (HERE / ".env").exists():
             os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
 
 if __name__ == "__main__":
-    os.environ.setdefault("API_KEY_SECRET", secrets.token_hex(32))  # keys last until you stop the server
     port = int(os.environ.get("PORT", 8000))
     print(f"Open http://localhost:{port}")
-    ThreadingHTTPServer(("127.0.0.1", port), partial(Local, directory=str(HERE / "public"))).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", port), partial(Local, directory=str(PAGES))).serve_forever()

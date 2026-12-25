@@ -1,11 +1,24 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
-  "buildCommand": "python3 make_secret.py",
-  "outputDirectory": "public",
+  "installCommand": "npm ci --prefix web",
+  "buildCommand": "npm run build --prefix web",
+  "outputDirectory": "web/dist",
   "functions": {
-    "api/index.py": { "maxDuration": 60, "excludeFiles": "{public,tests,reports,models}/**" }
+    "api/index.py": { "maxDuration": 60, "excludeFiles": "{web,tests,reports,models}/**" }
   },
-  "rewrites": [{ "source": "/api/v1/(.*)", "destination": "/api/index?route=$1" }]
+  "rewrites": [
+    { "source": "/api/v1/(.*)", "destination": "/api/index?route=$1" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    }
+  ]
 }
