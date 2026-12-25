@@ -1,0 +1,12 @@
+__pycache__/
+*.egg-info/
+.venv/
+mltrack.db*
+models/
+reports/
+.vercel/
+.env
+.env.*
+!.env.example
+mltrack/_secret.py
+build/
