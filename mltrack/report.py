@@ -271,18 +271,17 @@ def _chart(metric, series):
 
 
 CSS = """
-@font-face{font-family:Gabarito;src:url(fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
-@font-face{font-family:Atkinson;src:url(fonts/atkinson.woff2) format("woff2");font-weight:400 700;font-display:swap}
-:root{color-scheme:light;--canvas:#f5faf6;--sheet:#fff;--ink:#29353c;--muted:#616b70;--line:#dfe3e2;--link:#1f6cc0;--marker:#ffdc74;--ring:#0000000f;
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--canvas:#f5faf6;--sheet:#fff;--ink:#29353c;--muted:#616b70;--line:#dfe3e2;--link:#1f6cc0;--marker:#e6e1d6;--ring:#0000000f;
 --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;
 --lift:inset 0 0 0 1px var(--ring),0 2px 3px -1px #0000000a,0 5px 8px -3px #0000000a,0 12px 18px -6px #0000000a,0 24px 32px -12px #0000000a}
-:root[data-theme=dark]{color-scheme:dark;--canvas:#0b151b;--sheet:#1b2930;--ink:#e1e5e8;--muted:#a3adb3;--line:#34434b;--link:#74b3f5;--marker:#5d4186;--ring:#ffffff14;
+:root[data-theme=dark]{color-scheme:dark;--canvas:#0b151b;--sheet:#1b2930;--ink:#e1e5e8;--muted:#a3adb3;--line:#34434b;--link:#74b3f5;--marker:#2a343b;--ring:#ffffff14;
 --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}
 *{box-sizing:border-box}html{font-size:max(16px,1.16vw)}
-body{margin:0 auto;max-width:76rem;padding:0 clamp(1.15rem,5.5vw,5.7rem) 5rem;background:var(--canvas);color:var(--ink);font:400 1rem/1.5 Atkinson,system-ui,sans-serif}
+body{margin:0 auto;max-width:76rem;padding:0 clamp(1.15rem,5.5vw,5.7rem) 5rem;background:var(--canvas);color:var(--ink);font:400 1rem/1.5 Archivo,system-ui,sans-serif}
 h1,h2,p,li,summary{overflow-wrap:anywhere}
-h1,h2{font-family:Gabarito,system-ui,sans-serif;font-weight:700;letter-spacing:-.015em;line-height:1.08}
-h1{font-size:clamp(2.4rem,5vw,3.9rem);font-weight:800;margin:0}h2{font-size:2.1rem;margin:4.5rem 0 1.2rem}
+h1,h2{font-weight:600;font-stretch:110%;letter-spacing:-.035em;line-height:1.08}
+h1{font-size:clamp(2.4rem,5vw,3.9rem);font-weight:600;margin:0}h2{font-size:2.1rem;margin:4.5rem 0 1.2rem}
 header{display:flex;justify-content:space-between;align-items:center;min-height:4.75rem;font-weight:500}
 header a{color:var(--link);text-underline-offset:.12em}
 button{font:inherit;font-weight:500;color:var(--ink);background:none;border:0;border-radius:.4em;padding:.6rem 0;cursor:pointer;margin-left:auto}
@@ -291,7 +290,7 @@ button:hover{text-decoration:underline}:focus-visible{outline:3px solid #2377d2;
 .top p{font-size:1.2rem;line-height:1.6;margin:1.2rem 0}
 .top ul{margin:0;padding:0;list-style:none;color:var(--muted)}.top li+li{margin-top:.35rem}
 mark{background:var(--marker);color:inherit;font-weight:700;padding:.08em .12em;margin:0 -.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.scroll,figure,details{background:var(--sheet);border-radius:.75em;box-shadow:var(--lift)}
+.scroll,figure,details{background:var(--sheet);border-radius:4px;box-shadow:var(--lift)}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1.6rem}
 figure figcaption p{font-weight:400;font-size:1rem;line-height:1.5;color:var(--muted);margin:.3rem 0 .2rem}
 figure{position:relative;margin:0;padding:1.5rem;max-width:44rem}figcaption{font-weight:700}
@@ -300,7 +299,7 @@ i{display:inline-block;width:.95em;height:.28em;border-radius:2px;margin-right:.
 svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{fill:var(--muted);font-size:12px}
 .grid{stroke:var(--line)}.cross{stroke:var(--muted)}
 polyline{fill:none;stroke-width:2;stroke-linejoin:round}circle{stroke:var(--sheet);stroke-width:2}
-.tip{position:absolute;top:8rem;pointer-events:none;background:var(--sheet);box-shadow:var(--lift);border-radius:.5em;padding:.6rem .8rem;font-size:.84rem;white-space:nowrap}
+.tip{position:absolute;top:8rem;pointer-events:none;background:var(--sheet);box-shadow:var(--lift);border-radius:3px;padding:.6rem .8rem;font-size:.84rem;white-space:nowrap}
 .tip[hidden],.cross[hidden]{display:none}
 .scroll{overflow-x:auto;padding:.5rem 1.5rem}
 table{border-collapse:collapse;width:100%;font-size:.94rem;font-variant-numeric:tabular-nums}

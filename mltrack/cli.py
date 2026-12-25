@@ -11,8 +11,8 @@ from .report import duration, final, metric_names, num, when, write_report
 from .store import DEFAULT_DB, Store
 
 
-def ask_api(site, experiment, runs, metric, goal):
-    """Send recorded runs to the web API and return the finished Markdown."""
+def ask_api(site, route, experiment, runs, metric=None, goal=None):
+    """Send recorded runs to the website's API and return its answer."""
     def points(values):
         good = [v for _, v in values if math.isfinite(v)]
         return good[::math.ceil(len(good) / 200)][:200] + good[-1:]  # keep the final value
@@ -23,13 +23,13 @@ def ask_api(site, experiment, runs, metric, goal):
          **({"notes": r["notes"][:500]} if r["notes"].strip() else {})} for r in runs[-50:]]}
     data.update({k: v for k, v in (("metric", metric), ("goal", goal)) if v})
     request = urllib.request.Request(
-        site.rstrip("/") + "/api/v1/document", json.dumps(data).encode(),
+        site.rstrip("/") + f"/api/v1/{route}", json.dumps(data).encode(),
         {"Authorization": "Bearer " + os.environ.get("MLTRACK_API_KEY", ""),
          "Content-Type": "application/json",
          "X-Gemini-Key": os.environ.get("GEMINI_API_KEY", "")})
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
-            return json.load(response)["markdown"]
+            return json.load(response)
     except urllib.error.HTTPError as e:
         try:
             raise ValueError(json.load(e)["error"]["message"]) from None
@@ -59,6 +59,9 @@ def main(argv=None):
     c.add_argument("-o", "--out", default="reports", help="output folder (default: %(default)s)")
     c.add_argument("--metric")
     c.add_argument("--goal", choices=["min", "max"])
+    c = sub.add_parser("push", help="save an experiment to your account on the website")
+    c.add_argument("experiment")
+    c.add_argument("--api", required=True, metavar="SITE", help="address of the website")
     args = p.parse_args(argv)
 
     if not os.path.exists(args.db):
@@ -76,9 +79,17 @@ def main(argv=None):
             print(f"#{r['id']}  {r['experiment']}/{r['name']}  {r['status']}  "
                   f"{when(r['started'])}  {duration(r)}  {values}")
         return 0
+    if args.command == "push":
+        try:
+            saved = ask_api(args.api, "runs", args.experiment, runs)["saved"]
+        except ValueError as e:
+            print(f"Error: {e}", file=sys.stderr)
+            return 1
+        print(f"Saved {saved} runs to {args.api}")
+        return 0
     if args.command == "document":
         try:
-            text = ask_api(args.api, args.experiment, runs, args.metric, args.goal)
+            text = ask_api(args.api, "document", args.experiment, runs, args.metric, args.goal)["markdown"]
         except ValueError as e:
             print(f"Error: {e}", file=sys.stderr)
             return 1
