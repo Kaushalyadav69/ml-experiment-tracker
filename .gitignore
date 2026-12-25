@@ -8,5 +8,6 @@ reports/
 .env
 .env.*
 !.env.example
-mltrack/_secret.py
-build/
+site.db*
+node_modules/
+web/dist/
