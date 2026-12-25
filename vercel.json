@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "python3 make_secret.py",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": { "maxDuration": 60, "excludeFiles": "{public,tests,reports,models}/**" }
+  },
+  "rewrites": [{ "source": "/api/v1/(.*)", "destination": "/api/index?route=$1" }]
+}
