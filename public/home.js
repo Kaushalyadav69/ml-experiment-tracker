@@ -88,12 +88,13 @@ function play(t) {
     $('.say').replaceChildren(Object.assign(document.createElement('b'), {textContent: `${t.right} of 200 right. `}), t.lesson);
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
-  let last = performance.now();
+  let last;
   const frame = now => {
     if (mine !== playing) return;
     // the first hops are the interesting ones, so they play slowly
     const speed = trail.at < 1 ? 1.1 : trail.at < 6 ? 3.2 : 17;
-    trail.at += Math.min(50, now - last) / 1000 * speed;
+    // the first frame only starts the clock; time must never run backwards
+    trail.at += Math.max(0, Math.min(50, now - (last ?? now))) / 1000 * speed;
     last = now;
     if (trail.at >= ROUNDS) return finish();
     hill.draw();
